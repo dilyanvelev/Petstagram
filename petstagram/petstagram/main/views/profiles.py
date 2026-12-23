@@ -6,6 +6,7 @@ from petstagram.main.models import PetPhoto, Profile, Pet
 
 
 def show_profile(request):
+    print(request)
     profile = get_profile()
     pets = list(Pet.objects.filter(user_profile=profile))
     pet_photos = PetPhoto.objects.filter(tagged_pets__user_profile=profile).distinct()

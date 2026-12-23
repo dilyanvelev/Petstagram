@@ -113,7 +113,7 @@ class Pet(models.Model):
         null=True,
         blank=True,
         validators=(
-            MinDateValidator(),
+            MinDateValidator,
         )
     )
 

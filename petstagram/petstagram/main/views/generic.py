@@ -5,6 +5,7 @@ from petstagram.main.models import PetPhoto
 
 
 def show_home(request):
+    print(request)
     context = {
         'hide_additional_nav_items': True,
     }
@@ -12,6 +13,7 @@ def show_home(request):
 
 
 def show_dashboard(request):
+    print(request)
     profile = get_profile()
     pet_photos = (set
                   (PetPhoto.objects.prefetch_related('tagged_pets').filter(tagged_pets__user_profile=profile)))

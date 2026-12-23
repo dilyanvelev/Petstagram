@@ -1,9 +1,11 @@
-{% extends 'base.html' %}
 
+{% extends 'base.html' %}
+{% load static %}
 {% block page_content %}
-    <div class="jumbotron parent">
-        <img style="width: 100%"
-             src="https://activepets.co.za/web/ap-content/uploads/2019/08/Active-pets-dogs-and-cats.png" alt="">
+    <div class="jumbotron parent" style="padding-top: 0;">
+        <img src="{% static 'petstagram_pets_home.png' %}" alt="Pets" 
+            style="display: block; margin-left: auto; margin-right: auto; height: 500px; width: auto;">
+
         <div class="absolute">
             <h1 class="display-4">Welcome to Petstagram</h1>
             <p class="lead">Share your pets photos.</p>
@@ -11,7 +13,6 @@
             <div class="inner cover">
                 <h1 class="cover-heading"></h1>
                 <div class="row">
-
                     <!-- Button to show if profile created -->
                     <div class="col-lg-6">
                         <p class="lead">
