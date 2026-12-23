@@ -1,10 +1,11 @@
 from django.shortcuts import render, redirect
 
 from petstagram.main.forms import CreateProfileForm, EditProfileForm, DeleteProfileForm
-from petstagram.main.helpers import get_profile
+from petstagram.main.helpers import get_profile, profile_required
 from petstagram.main.models import PetPhoto, Profile, Pet
 
 
+@profile_required
 def show_profile(request):
     print(request)
     profile = get_profile()
@@ -59,6 +60,7 @@ def create_profile(request):
 # return render(request, 'profile_create.html', context)
 
 
+@profile_required
 def edit_profile(request):
     return profile_action(request, EditProfileForm, 'profile details', get_profile(), 'profile_edit.html')
 
@@ -78,5 +80,6 @@ def edit_profile(request):
 # return render(request, 'profile_edit.html', context)
 
 
+@profile_required
 def delete_profile(request):
     return profile_action(request, DeleteProfileForm, 'index', get_profile(), 'profile_delete.html')

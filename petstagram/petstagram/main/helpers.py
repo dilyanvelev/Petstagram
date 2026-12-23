@@ -1,3 +1,7 @@
+from functools import wraps
+
+from django.shortcuts import redirect
+
 from petstagram.main.models import Profile
 
 
@@ -6,6 +10,16 @@ def get_profile():
     if profiles:
         return profiles[0]
     return None
+
+
+def profile_required(view):
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        if get_profile() is None:
+            return redirect('create profile')
+        return view(request, *args, **kwargs)
+
+    return wrapper
 
 
 class BootstrapFormMixin:

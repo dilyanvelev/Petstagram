@@ -113,7 +113,7 @@ class Pet(models.Model):
         null=True,
         blank=True,
         validators=(
-            MinDateValidator,
+            MinDateValidator(MIN_DATE),
         )
     )
 
@@ -123,6 +123,12 @@ class Pet(models.Model):
         on_delete=models.CASCADE,
     )
 
+    @property
+    def age(self):
+        today = datetime.date.today()
+        born = self.date_of_birth
+        return today.year - born.year - ((today.month, today.day) < (born.month, born.day))
+
     def __str__(self):
         return f'{self.name}: {self.type}'
 
@@ -131,10 +137,11 @@ class Pet(models.Model):
 
 
 class PetPhoto(models.Model):
+    PHOTO_MAX_SIZE_IN_MB = 5
+
     photo = models.ImageField(
         validators=(
-            # image_max_size_validator(5),
-            ValidateFileMaxSizeInMb,
+            ValidateFileMaxSizeInMb(PHOTO_MAX_SIZE_IN_MB),
         )
     )
     tagged_pets = models.ManyToManyField(
@@ -155,3 +162,9 @@ class PetPhoto(models.Model):
     likes = models.IntegerField(
         default=0,
     )
+
+    def delete(self, *args, **kwargs):
+        result = super().delete(*args, **kwargs)
+        # Django does not remove the uploaded file by itself
+        self.photo.delete(save=False)
+        return result

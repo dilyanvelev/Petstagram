@@ -38,7 +38,8 @@ class EditProfileForm(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._init_bootstrap_form_controls()
-        self.initial['gender'] = Profile.DO_NOT_SHOW
+        if not self.instance.gender:
+            self.initial['gender'] = Profile.DO_NOT_SHOW
 
     class Meta:
         model = Profile
@@ -84,7 +85,8 @@ class EditProfileForm(BootstrapFormMixin, forms.ModelForm):
 class DeleteProfileForm(forms.ModelForm):
     def save(self, commit=True):
         pets = list(self.instance.pet_set.all())
-        PetPhoto.objects.filter(tagged_pets__in=pets).delete()
+        for pet_photo in PetPhoto.objects.filter(tagged_pets__in=pets).distinct():
+            pet_photo.delete()
         self.instance.delete()
         return self.instance
 
@@ -93,7 +95,23 @@ class DeleteProfileForm(forms.ModelForm):
         fields = ()
 
 
-class CreatePetForm(BootstrapFormMixin, forms.ModelForm):
+class PetValidationMixin:
+    def clean_name(self):
+        # user_profile is not a form field, so Django skips the unique_together check
+        name = self.cleaned_data['name']
+        pets = Pet.objects.filter(user_profile=self.instance.user_profile, name=name)
+        if pets.exclude(pk=self.instance.pk).exists():
+            raise ValidationError('You already have a pet with this name')
+        return name
+
+    def clean_date_of_birth(self):
+        date_of_birth = self.cleaned_data['date_of_birth']
+        if date_of_birth and date_of_birth > date.today():
+            raise ValidationError('Date of birth cannot be in the future')
+        return date_of_birth
+
+
+class CreatePetForm(PetValidationMixin, BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._init_bootstrap_form_controls()
@@ -112,10 +130,7 @@ class CreatePetForm(BootstrapFormMixin, forms.ModelForm):
         }
 
 
-class EditPetForm(BootstrapFormMixin, forms.ModelForm):
-    MIN_DATE_OF_BIRTH = date(1920, 1, 1)
-    MAX_DATE_OF_BIRTH = date.today()
-
+class EditPetForm(PetValidationMixin, BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._init_bootstrap_form_controls()
@@ -140,3 +155,27 @@ class DeletePetForm(BootstrapFormMixin, DisabledFieldsFormMixin, forms.ModelForm
     class Meta:
         model = Pet
         exclude = ('user_profile',)
+
+
+class CreatePetPhotoForm(BootstrapFormMixin, forms.ModelForm):
+    def __init__(self, *args, profile, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['tagged_pets'].queryset = profile.pet_set.all()
+        self._init_bootstrap_form_controls()
+
+    class Meta:
+        model = PetPhoto
+        fields = ('photo', 'description', 'tagged_pets')
+        widgets = {
+            'description': forms.Textarea(
+                attrs={
+                    'placeholder': 'Enter description',
+                    'rows': 3,
+                }
+            ),
+        }
+
+
+class EditPetPhotoForm(CreatePetPhotoForm):
+    class Meta(CreatePetPhotoForm.Meta):
+        fields = ('description', 'tagged_pets')

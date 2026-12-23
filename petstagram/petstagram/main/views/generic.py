@@ -1,6 +1,6 @@
 from django.shortcuts import render
 
-from petstagram.main.helpers import get_profile
+from petstagram.main.helpers import get_profile, profile_required
 from petstagram.main.models import PetPhoto
 
 
@@ -12,6 +12,7 @@ def show_home(request):
     return render(request, 'home_page.html', context)
 
 
+@profile_required
 def show_dashboard(request):
     print(request)
     profile = get_profile()
