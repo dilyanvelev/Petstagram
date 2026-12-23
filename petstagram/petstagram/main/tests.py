@@ -126,6 +126,12 @@ class PetTests(PetstagramTestCase):
         response = self.client.post(reverse('edit pet', args=[self.pet.pk]), {'name': 'Rex', 'type': Pet.CAT})
         self.assertRedirects(response, reverse('profile details'))
 
+    def test_date_picker_is_prefilled(self):
+        self.pet.date_of_birth = datetime.date(2019, 4, 2)
+        self.pet.save()
+        response = self.client.get(reverse('edit pet', args=[self.pet.pk]))
+        self.assertContains(response, 'type="date" name="date_of_birth" value="2019-04-02"')
+
     def test_age(self):
         today = datetime.date.today()
         self.pet.date_of_birth = datetime.date(today.year - 3, 1, 1)

@@ -7,6 +7,14 @@ from petstagram.main.helpers import BootstrapFormMixin, DisabledFieldsFormMixin
 from petstagram.main.models import Profile, PetPhoto, Pet
 
 
+class DatePickerInput(forms.DateInput):
+    input_type = 'date'
+
+    def __init__(self, attrs=None):
+        # the browser date picker requires ISO values
+        super().__init__(attrs=attrs, format='%Y-%m-%d')
+
+
 class CreateProfileForm(BootstrapFormMixin, forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -73,7 +81,7 @@ class EditProfileForm(BootstrapFormMixin, forms.ModelForm):
                     'rows': 3,
                 }
             ),
-            'date_of_birth': forms.DateInput(
+            'date_of_birth': DatePickerInput(
                 attrs={
                     'min': '1920-01-01',
                 }
@@ -125,8 +133,7 @@ class CreatePetForm(PetValidationMixin, BootstrapFormMixin, forms.ModelForm):
                     'placeholder': 'Enter pet name'
                 }
             ),
-
-
+            'date_of_birth': DatePickerInput(),
         }
 
 
@@ -140,6 +147,9 @@ class EditPetForm(PetValidationMixin, BootstrapFormMixin, forms.ModelForm):
     class Meta:
         model = Pet
         exclude = ('user_profile',)
+        widgets = {
+            'date_of_birth': DatePickerInput(),
+        }
 
 
 class DeletePetForm(BootstrapFormMixin, DisabledFieldsFormMixin, forms.ModelForm):
@@ -155,6 +165,9 @@ class DeletePetForm(BootstrapFormMixin, DisabledFieldsFormMixin, forms.ModelForm
     class Meta:
         model = Pet
         exclude = ('user_profile',)
+        widgets = {
+            'date_of_birth': DatePickerInput(),
+        }
 
 
 class CreatePetPhotoForm(BootstrapFormMixin, forms.ModelForm):
